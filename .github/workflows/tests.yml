@@ -11,6 +11,7 @@ jobs:
       matrix:
         os: [ubuntu-22.04, windows-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Install uv
@@ -29,4 +30,4 @@ jobs:
       - name: Install the UI test browser
         run: python -m playwright install --with-deps chromium-headless-shell
       - name: Run tests
-        run: python -m pytest -q
+        run: python -m pytest -q -o faulthandler_timeout=180  # dumps a hung test's stack
