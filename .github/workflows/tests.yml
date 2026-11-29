@@ -23,6 +23,9 @@ jobs:
           python-version: "3.12"
       - name: Install test dependencies
         run: uv pip install --system -r requirements-dev.txt
+      - name: Install OpenGL runtime for vision tests
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q libegl1 libgl1
       - name: Install the UI test browser
         run: python -m playwright install --with-deps chromium-headless-shell
       - name: Run tests

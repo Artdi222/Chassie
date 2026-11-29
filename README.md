@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner-chassie.png" alt="Chassie: a Live2D companion who lives on your desktop" width="100%">
+  <img src="docs/assets/banner.webp" alt="Chassie: a Live2D companion who lives on your desktop" width="100%">
 </p>
 
 <h1 align="center">Chassie</h1>

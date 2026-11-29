@@ -60,6 +60,7 @@ async def test_http_gateway_and_clear_revision():
         assert len(h.get_history())==1
     finally: await h.close();await runner.cleanup()
 
+@pytest.mark.requires_model  # '/' redirects to onboarding without one
 @pytest.mark.asyncio
 async def test_browser_controls_and_guest_privacy(app):
     runner=web.AppRunner(app._web_app);await runner.setup();site=web.TCPSite(runner,'127.0.0.1',0);await site.start()

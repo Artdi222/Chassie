@@ -66,6 +66,7 @@ async def test_snapshot_is_described_once_per_design(app, tmp_path):
 
 def test_avatar_png_crops_to_the_drawn_part():
     import base64
+    pytest.importorskip('PySide6')  # overlay extra, not in requirements-dev
     from PySide6.QtGui import QColor, QImage
     from desktop.snapshot import avatar_png
     image = QImage(400, 300, QImage.Format.Format_RGBA8888); image.fill(QColor(0, 0, 0, 0))
