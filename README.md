@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.webp" alt="Chassie: a Live2D companion who lives on your desktop" width="100%">
+  <img src="docs/assets/banner-chassie.png" alt="Chassie: a Live2D companion who lives on your desktop" width="100%">
 </p>
 
 <h1 align="center">Chassie</h1>
@@ -203,13 +203,8 @@ You see at the end: `Chassie setup summary`, lines starting with `OK`, then `Don
 
 ### Windows 10/11
 
-Open PowerShell in the Chassie folder. Install [uv](https://astral.sh/uv), install Hermes with its Windows
-`install.ps1`, then run:
-
-```powershell
-Set-ExecutionPolicy -Scope Process Bypass
-.\scripts\setup_windows.ps1
-```
+Install [uv](https://astral.sh/uv) and Hermes (its Windows `install.ps1`), then double-click `setup.cmd` in
+the Chassie folder. (From PowerShell instead: `.\setup.cmd`.)
 
 The script creates `.venv`, installs the Python packages and Windows VOICEVOX runtime, downloads the vision,
 speaker and memory models, and adds Chassie to the Start Menu. Start her with `launch.py` or the new shortcut.

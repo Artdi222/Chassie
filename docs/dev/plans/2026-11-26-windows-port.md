@@ -3,7 +3,7 @@
 > For agentic workers: one phase per session, test first, keep diffs minimal (ponytail). Linux behaviour
 > must not change: every phase ends with the full Linux suite green.
 
-**Status (2026-11-29):** W0 workflow written (not pushed yet, so no Windows CI run so far). W1 done in
+**Status (2026-11-29):** W0 workflow pushed; first Windows runs are fixing the CI setup itself. W1 done in
 `platform_support.py` (file lock, active app, screen grab; mock-tested on Linux). W2 relies on Qt flags only
 (`Tool`, `WindowTransparentForInput` already set the Win32 styles); an auto-hidden taskbar is kept clear
 (`autohidden_taskbar()` + `trim_edge()`), docks that reserve no space are left to drag-and-remember; untested
@@ -58,6 +58,15 @@ recognition, software rendering), webcam by USB redirection.
 - `scripts/setup_windows.ps1`: uv, Python 3.12, `.venv`, requirements, VOICEVOX (Windows build, terms prompt),
   speech/vision/memory models, Start Menu shortcut, the same `OK`/`!!` summary as the Linux setup.
 - Hermes: its own `install.ps1`; the README gets Windows steps next to the Linux ones.
+
+### Phase W3b: Real installer (after W4 passes)
+- Today: `setup.cmd` in the repo root, double-clicked, runs `setup_windows.ps1` with a process-only
+  execution-policy bypass, so nobody types PowerShell commands.
+- Later: `Chassie-Setup.exe` built on the Windows CI runner (Inno Setup): repo + `uv`, models still
+  downloaded during install as today, Start Menu entry and uninstaller; attached to the GitHub release next to
+  the AppImage. Unsigned at first (SmartScreen shows "More info → Run anyway"); signing only if users ask.
+- Not a frozen PyInstaller/Nuitka build: several GB, antivirus false positives, and the GPU pack and updates
+  already expect a normal `.venv`.
 
 ### Phase W4: Real-hardware test round
 - Owner (or a tester) runs the installer and a 15-minute session: voice, subtitles, camera look, screen,
