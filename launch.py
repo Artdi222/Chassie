@@ -86,7 +86,8 @@ def main():
         from PySide6.QtCore import QUrl
         from PySide6.QtGui import QDesktopServices
         from PySide6.QtWidgets import QApplication,QMessageBox
-        os.environ.setdefault('QT_QPA_PLATFORM','xcb')
+        if sys.platform.startswith('linux'):
+            os.environ.setdefault('QT_QPA_PLATFORM','xcb')
         app=QApplication.instance() or QApplication(['Chassie'])
         box=QMessageBox(QMessageBox.Icon.Critical,'Unable to open Chassie',str(exc),QMessageBox.StandardButton.Close)
         box.setInformativeText(f'Details are in {DATA/".chassie/launcher.log"}.')

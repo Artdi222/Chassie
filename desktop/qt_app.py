@@ -23,6 +23,7 @@ from desktop.state import OverlayState, Rect, Framing, bottom_right, fit_to_scre
 from desktop.compositor import APPLICATION_ID, configure_hyprland
 from desktop.pointer import PointerInteraction
 from paths import DATA
+from platform_support import configure_windows
 
 
 def screens():
@@ -52,6 +53,7 @@ class AvatarWindow(QOpenGLWidget):
         self.framing = Framing()
         self.setWindowTitle('Chassie')
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.Tool)
+        configure_windows(self)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground, False)
         self.setAutoFillBackground(False)
@@ -147,6 +149,7 @@ class AvatarWindow(QOpenGLWidget):
         self.click_through = enabled
         visible = self.isVisible()
         self.setWindowFlag(Qt.WindowType.WindowTransparentForInput, enabled)
+        configure_windows(self, enabled)
         if visible:
             self.show()
 

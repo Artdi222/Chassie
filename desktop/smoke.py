@@ -36,7 +36,7 @@ def main():
     root = Path(__file__).resolve().parents[1]
     app = QApplication([APPLICATION_ID])
     app.setApplicationName(APPLICATION_ID)
-    if app.platformName() == 'xcb':
+    if app.platformName().lower() == 'xcb':
         configure_hyprland()
     from avatar.catalog import ModelCatalog
     from desktop.model import prepare_entry
