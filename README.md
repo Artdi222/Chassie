@@ -201,6 +201,20 @@ You see at the end: `Chassie setup summary`, lines starting with `OK`, then `Don
 - If a download fails → run the setup again. Finished parts are skipped.
 - If a line starts with `!!` → do what that line says, then run the setup again.
 
+### Windows 10/11
+
+Open PowerShell in the Chassie folder. Install [uv](https://astral.sh/uv), install Hermes with its Windows
+`install.ps1`, then run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\scripts\setup_windows.ps1
+```
+
+The script creates `.venv`, installs the Python packages and Windows VOICEVOX runtime, downloads the vision,
+speaker and memory models, and adds Chassie to the Start Menu. Start her with `launch.py` or the new shortcut.
+Windows uses the same local data folder and pauses the microphone while she speaks.
+
 ### STEP 6 — Start her and give her a body
 
 ```bash

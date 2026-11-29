@@ -1,4 +1,4 @@
-"""Install the pinned, minimal Linux x64 VOICEVOX CPU bundle for Chassie.
+"""Install the pinned, minimal VOICEVOX CPU bundle for Chassie.
 
 Run with .venv/bin/python scripts/install_voicevox.py. Installing accepts the
 standard VOICEVOX runtime/model terms; attribution and terms stay in the bundle.
@@ -23,17 +23,19 @@ BASE = f'https://github.com/VOICEVOX/voicevox_core/releases/download/{CORE}'
 def install(dest=DEST):
     """Runtime, dictionary and the Mochiko-san voice into dest (also used by Settings → Voice on a fresh install)."""
     dest = Path(dest)
-    if sys.platform != 'linux' or platform.machine() != 'x86_64':
-        raise RuntimeError('This installer currently supports Linux x64. See docs/voicevox.md.')
+    windows = sys.platform == 'win32'
+    if sys.platform not in ('linux', 'win32') or platform.machine().lower() not in ('x86_64', 'amd64'):
+        raise RuntimeError('This installer supports Linux and Windows x64. See docs/voicevox.md.')
     dest.mkdir(parents=True, exist_ok=True)
     required = ['dict/open_jtalk_dic_utf_8-1.11/sys.dic', 'models/vvms/15.vvm',
                 'models/TERMS.txt', 'onnxruntime/lib/libvoicevox_onnxruntime.so.1.17.3']
     if any(not (dest / path).is_file() for path in required):
-        downloader = dest / 'download'
+        downloader = dest / ('download.exe' if windows else 'download')
         print('Downloading official VOICEVOX installer…', flush=True)
-        with urllib.request.urlopen(BASE + '/download-linux-x64', timeout=60) as response:
+        asset = 'download-windows-x64.exe' if windows else 'download-linux-x64'
+        with urllib.request.urlopen(BASE + '/' + asset, timeout=60) as response:
             with downloader.open('wb') as output: shutil.copyfileobj(response, output)
-        downloader.chmod(0o755)
+        if not windows: downloader.chmod(0o755)
         print('Installing CPU runtime, dictionary and Mochiko-san voice model…', flush=True)
         with (dest / 'install.log').open('w') as log:
             subprocess.run([str(downloader), '--exclude', 'c-api', '--devices', 'cpu',
@@ -44,7 +46,8 @@ def install(dest=DEST):
     try: installed = importlib.metadata.version('voicevox-core')
     except importlib.metadata.PackageNotFoundError: installed = None
     if installed != CORE:
-        wheel = BASE + f'/voicevox_core-{CORE}-cp310-abi3-manylinux_2_34_x86_64.whl'
+        suffix = 'win_amd64' if windows else 'manylinux_2_34_x86_64'
+        wheel = BASE + f'/voicevox_core-{CORE}-cp310-abi3-{suffix}.whl'
         uv = shutil.which('uv')
         command = [uv, 'pip', 'install', '--python', sys.executable,
                    '--cache-dir', str(dest / 'pip-cache'), '--link-mode', 'copy'] if uv else [sys.executable, '-m', 'pip', 'install']
