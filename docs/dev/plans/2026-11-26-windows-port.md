@@ -1,7 +1,15 @@
 # Windows Port Plan
 
-> For agentic workers: one phase per session, test first, keep diffs minimal (ponytail). Nothing here is
-> built yet. Linux behaviour must not change: every phase ends with the full Linux suite green.
+> For agentic workers: one phase per session, test first, keep diffs minimal (ponytail). Linux behaviour
+> must not change: every phase ends with the full Linux suite green.
+
+**Status (2026-11-29):** W0 workflow written (not pushed yet, so no Windows CI run so far). W1 done in
+`platform_support.py` (file lock, active app, screen grab; mock-tested on Linux). W2 relies on Qt flags only
+(`Tool`, `WindowTransparentForInput` already set the Win32 styles); an auto-hidden taskbar is kept clear
+(`autohidden_taskbar()` + `trim_edge()`), docks that reserve no space are left to drag-and-remember; untested
+on real Windows. W3 done: `scripts/setup_windows.ps1` (VOICEVOX Windows build, models, Hermes plugin as a
+junction, Start Menu, OK/!! summary), `RUNTIME` path in `speech/voices.py`. Open: Windows CI baseline, the
+real-hardware round (W4), W5 (optional).
 
 **Goal:** Chassie installs and runs on Windows 10/11 (x86_64) with the same features as on Linux, except
 barge-in without echo cancellation at first (the mic pauses while she speaks, as on Linux without PipeWire).

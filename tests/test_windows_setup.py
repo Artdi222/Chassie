@@ -24,3 +24,15 @@ def test_voicevox_installer_supports_windows(tmp_path, monkeypatch):
     command = run.call_args.args[0]
     assert command[0] == str(download)
     assert '--models-pattern' in command and '15.vvm' in command
+
+
+import pytest, subprocess, sys  # noqa: E401,E402
+
+
+@pytest.mark.skipif(sys.platform != 'win32', reason='PowerShell parser runs on the Windows CI job')
+def test_windows_setup_script_parses():
+    script = Path(__file__).parents[1] / 'scripts/setup_windows.ps1'
+    check = ("$e=$null;[void][System.Management.Automation.Language.Parser]::ParseFile("
+             f"'{script}',[ref]$null,[ref]$e);$e|ForEach-Object Message;exit $e.Count")
+    result = subprocess.run(['powershell', '-NoProfile', '-Command', check], capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout
