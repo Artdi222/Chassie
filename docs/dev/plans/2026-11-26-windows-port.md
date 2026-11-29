@@ -3,13 +3,13 @@
 > For agentic workers: one phase per session, test first, keep diffs minimal (ponytail). Linux behaviour
 > must not change: every phase ends with the full Linux suite green.
 
-**Status (2026-11-29):** W0 workflow pushed; first Windows runs are fixing the CI setup itself. W1 done in
-`platform_support.py` (file lock, active app, screen grab; mock-tested on Linux). W2 relies on Qt flags only
-(`Tool`, `WindowTransparentForInput` already set the Win32 styles); an auto-hidden taskbar is kept clear
-(`autohidden_taskbar()` + `trim_edge()`), docks that reserve no space are left to drag-and-remember; untested
-on real Windows. W3 done: `scripts/setup_windows.ps1` (VOICEVOX Windows build, models, Hermes plugin as a
-junction, Start Menu, OK/!! summary), `RUNTIME` path in `speech/voices.py`. Open: Windows CI baseline, the
-real-hardware round (W4), W5 (optional).
+**Status (2026-11-29):** W0 done: `Tests` workflow green on `ubuntu-22.04` and `windows-latest` (Windows
+skips only Hyprland/shell-script fakes). Its first run found and fixed real Windows bugs: replies failed
+(`os.getuid`), saves failed (`os.fchmod`), text I/O used cp1252 (entry points now rerun in UTF-8 mode), a
+second launch crashed (`file_lock`), voice packs ran the Linux downloader, the in-app Hermes installer needed
+bash. W1 done (`platform_support.py`). W2 code done, untested on a real screen (auto-hidden taskbar kept
+clear, other docks: drag and remember). W3 done (`setup.cmd` → `scripts/setup_windows.ps1`). Next: W4 on a
+real Windows PC, then W3b. W5 optional.
 
 **Goal:** Chassie installs and runs on Windows 10/11 (x86_64) with the same features as on Linux, except
 barge-in without echo cancellation at first (the mic pauses while she speaks, as on Linux without PipeWire).
