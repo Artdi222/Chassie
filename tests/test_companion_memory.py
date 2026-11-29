@@ -1,3 +1,4 @@
+from conftest import private
 import os
 import sqlite3
 
@@ -23,8 +24,8 @@ def test_explicit_consent_and_persistent_edit_delete(tmp_path):
         assert store.delete_memory(owner.id, memory.id)
         assert store.list_memories(owner.id) == []
     if os.name == 'posix':
-        assert path.stat().st_mode & 0o777 == 0o600
-        assert path.parent.stat().st_mode & 0o777 == 0o700
+        assert private(path)
+        assert private(path.parent, 0o700)
 
 
 def test_profile_boundaries_and_cascade(tmp_path):

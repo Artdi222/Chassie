@@ -75,3 +75,26 @@ def test_autohidden_taskbar_reports_edge_and_thickness(monkeypatch):
     assert platform_support.autohidden_taskbar() is None
     monkeypatch.setattr(platform_support.sys, 'platform', 'linux')
     assert platform_support.autohidden_taskbar() is None
+
+
+def test_windows_reruns_once_in_utf8_mode(monkeypatch):
+    from types import SimpleNamespace
+    import pytest
+    fake = SimpleNamespace(platform='win32', flags=SimpleNamespace(utf8_mode=0), executable='pythonw.exe', argv=['launch.py'])
+    monkeypatch.setattr(platform_support, 'sys', fake)
+    monkeypatch.delenv('PYTHONUTF8', raising=False)
+    call = Mock(return_value=3)
+    monkeypatch.setattr('subprocess.call', call)
+    with pytest.raises(SystemExit) as stop:
+        platform_support.ensure_utf8_mode()
+    assert stop.value.code == 3 and call.call_args.args[0] == ['pythonw.exe', 'launch.py']
+    assert platform_support.os.environ['PYTHONUTF8'] == '1'  # Child processes inherit it.
+    fake.flags.utf8_mode = 1
+    platform_support.ensure_utf8_mode()  # Already UTF-8: nothing happens.
+
+
+def test_desktop_grant_is_a_no_op_without_the_linux_wrapper(monkeypatch):
+    from brain import desktop_grant
+    monkeypatch.delattr(desktop_grant.os, 'getuid')  # As on Windows.
+    desktop_grant.grant(30)
+    desktop_grant.revoke()

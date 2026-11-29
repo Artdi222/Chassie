@@ -20,6 +20,7 @@ from paths import APP, DATA
 INSTALLER = 'https://hermes-agent.nousresearch.com/install.sh'
 MODELS_DEV = 'https://models.dev/api.json'
 DEV_CACHE = DATA / '.chassie' / 'models-dev.json'  # Used until Hermes writes its own models.dev cache.
+WINDOWS = os.name == 'nt'
 TERMINAL_HINT = f'You can also install it in a terminal: curl -fsSL {INSTALLER} | bash'
 
 
@@ -53,6 +54,9 @@ def status(home, config):
 
 def install(progress):
     """Run the official installer's unattended stages; progress(text) after each."""
+    if WINDOWS:  # install.sh needs bash; Hermes ships its own Windows installer.
+        raise RuntimeError('On Windows, install Hermes with its Windows installer (README, Windows 10/11), '
+                           'then open Chassie again.')
     script = DATA / '.chassie' / 'hermes-install.sh'
     script.parent.mkdir(parents=True, exist_ok=True)
     with urllib.request.urlopen(INSTALLER, timeout=60) as response: script.write_bytes(response.read())

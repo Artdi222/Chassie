@@ -258,6 +258,8 @@ async def main():
 
 
 if __name__ == "__main__":
+    from platform_support import ensure_utf8_mode
+    ensure_utf8_mode()
     try:
         asyncio.run(main())
     except KeyboardInterrupt:

@@ -12,6 +12,8 @@ jobs:
         os: [ubuntu-22.04, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
+    env:
+      PYTHONUTF8: "1"  # Chassie's entry points run in UTF-8 mode on Windows (ensure_utf8_mode)
     steps:
       - uses: actions/checkout@v4
       - name: Install uv

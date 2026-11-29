@@ -1,3 +1,4 @@
+from conftest import private
 import os
 from unittest.mock import AsyncMock
 import pytest
@@ -40,7 +41,7 @@ async def test_api_key_written_private_and_never_shown(app, tmp_path):
     await app.handle_control({'type': 'set_brain', 'provider': 'deepseek'})
     assert app._settings()['brain']['key_saved'] is True
     await app.handle_control({'type': 'set_api_key', 'key': 'sk-secret-123456'})
-    assert env.read_text() == 'OTHER=1\nDEEPSEEK_API_KEY=sk-secret-123456\n' and oct(os.stat(env).st_mode & 0o777) == '0o600'
+    assert env.read_text() == 'OTHER=1\nDEEPSEEK_API_KEY=sk-secret-123456\n' and private(env)
     assert 'sk-secret' not in str(app._settings())
     with pytest.raises(ValueError): await app.handle_control({'type': 'set_api_key', 'key': 'two\nlines-xxxxxxxx'})
 

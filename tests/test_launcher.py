@@ -39,7 +39,7 @@ def test_launcher_preserves_an_existing_compatible_backend(tmp_path, monkeypatch
 
 
 def test_second_launch_restores_desktop_without_opening_browser(tmp_path,monkeypatch):
-    import fcntl
+    from platform_support import file_lock
     (tmp_path/'config.yaml').write_text('ui:\n  port: 18765\n')
     (tmp_path/'.chassie').mkdir()
     monkeypatch.setattr(launch,'ROOT',tmp_path);monkeypatch.setattr(launch,'DATA',tmp_path);monkeypatch.setenv('CHASSIE_NO_FIRST_RUN','1')
@@ -47,8 +47,7 @@ def test_second_launch_restores_desktop_without_opening_browser(tmp_path,monkeyp
     monkeypatch.setattr(launch,'request_activation',activation)
     popen=Mock();monkeypatch.setattr(launch.subprocess,'Popen',popen)
     desktop=Mock();monkeypatch.setattr(launch.subprocess,'call',desktop)
-    with (tmp_path/'.chassie/launcher.lock').open('a') as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    with file_lock(tmp_path/'.chassie/launcher.lock',blocking=False):
         assert launch.main()==0
     activation.assert_called_once_with(tmp_path/'.chassie/desktop-activation.sock')
     popen.assert_not_called();desktop.assert_not_called()

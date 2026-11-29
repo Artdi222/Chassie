@@ -15,6 +15,7 @@ def grant_path() -> Path:
 
 
 def grant(seconds: float) -> None:
+    if not hasattr(os, 'getuid'): return  # Windows: no agent-desktop wrapper reads the grant.
     path = grant_path()
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     tmp = path.with_suffix('.tmp')
@@ -25,6 +26,7 @@ def grant(seconds: float) -> None:
 
 
 def revoke() -> None:
+    if not hasattr(os, 'getuid'): return
     try:
         grant_path().unlink()
     except FileNotFoundError:

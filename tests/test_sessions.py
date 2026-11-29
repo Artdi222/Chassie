@@ -1,3 +1,4 @@
+from conftest import private
 import json
 from unittest.mock import AsyncMock
 
@@ -28,7 +29,7 @@ def test_store_saves_lists_loads_and_deletes(tmp_path):
     data = store.load(first)
     assert data['title'] == 'pesan 1' and len(data['messages']) == 3
     assert {s['id'] for s in store.list()} == {first, second}
-    assert (tmp_path / 'sessions' / f'{first}.json').stat().st_mode & 0o777 == 0o600
+    assert private(tmp_path / 'sessions' / f'{first}.json')
     store.save(first, exchange(1) + exchange(3))
     assert store.load(first)['title'] == 'pesan 1'  # The title stays once chosen.
     assert store.latest() == first

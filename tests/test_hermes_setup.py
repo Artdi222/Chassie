@@ -1,5 +1,7 @@
+from conftest import private
 """Onboarding → Brain: install, connect and start Hermes without a terminal (fakes only; the real Hermes is untouched)."""
 import json
+import os
 import pytest
 import yaml
 from brain import hermes_setup
@@ -9,6 +11,7 @@ from test_orchestrator import app  # noqa: F401
 
 @pytest.fixture
 def fake(tmp_path, monkeypatch):
+    if os.name == 'nt': pytest.skip('the fake hermes command is a shell script')
     log = tmp_path / 'calls.txt'
     tool = tmp_path / 'bin/hermes'; tool.parent.mkdir()
     tool.write_text(f'#!/bin/sh\necho "$@" >> {log}\n'); tool.chmod(0o755)
@@ -24,8 +27,8 @@ def test_connect_shares_a_key_and_turns_on_the_api_and_memory(fake):
     key = hermes_setup.connect(home, config, write_env)
     env = dict(line.split('=', 1) for line in (home / '.env').read_text().split())
     assert env == {'API_SERVER_ENABLED': 'true', 'API_SERVER_HOST': '127.0.0.1', 'API_SERVER_PORT': '8642', 'API_SERVER_KEY': key}
-    assert len(key) == 64 and (home / '.env').stat().st_mode & 0o777 == 0o600
-    assert hermes_setup.key_path(config).read_text() == key and hermes_setup.key_path(config).stat().st_mode & 0o777 == 0o600
+    assert len(key) == 64 and private(home / '.env')
+    assert hermes_setup.key_path(config).read_text() == key and private(hermes_setup.key_path(config))
     assert (home / 'plugins/chassie/__init__.py').is_file()
     assert json.loads((home / 'chassie.json').read_text())['vault_path'].endswith('Documents/Chassie-Memory')
     assert 'config set memory.provider chassie' in log.read_text()
@@ -40,6 +43,7 @@ def test_status_of_a_fresh_computer(tmp_path, monkeypatch):
     assert hermes_setup.status(tmp_path, {'hermes': {'api_key_file': str(tmp_path / 'k')}}) == {'installed': False, 'connected': False}
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='the fake installer is a shell script')
 def test_install_runs_unattended_stages_and_reports_failures(tmp_path, monkeypatch):
     script = tmp_path / 'install.sh'
     script.write_text("""case "$1" in
@@ -76,3 +80,10 @@ async def test_check_setup_says_what_is_missing_and_why(app, tmp_path, monkeypat
 
 async def _ok(value):
     return value
+
+
+def test_windows_install_points_to_the_windows_installer(monkeypatch):
+    monkeypatch.setattr(hermes_setup, 'WINDOWS', True)
+    monkeypatch.setattr(hermes_setup.urllib.request, 'urlopen', lambda *a, **k: pytest.fail('downloaded install.sh'))
+    with pytest.raises(RuntimeError, match='Windows installer'):
+        hermes_setup.install(lambda text: None)

@@ -1,3 +1,4 @@
+from conftest import private
 import json
 import os
 
@@ -68,7 +69,7 @@ def test_desktop_grant_round_trip(tmp_path, monkeypatch):
     path = tmp_path / 'chassie' / 'desktop-grant'
     monkeypatch.setattr(desktop_grant, 'grant_path', lambda: path)
     desktop_grant.grant(60)
-    assert int(path.read_text()) > 0 and oct(path.stat().st_mode & 0o777) == '0o600'
+    assert int(path.read_text()) > 0 and private(path)
     desktop_grant.revoke()
     desktop_grant.revoke()
     assert not path.exists()

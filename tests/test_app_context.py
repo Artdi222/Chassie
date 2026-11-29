@@ -9,6 +9,12 @@ from vision.app_context import active_application
 from test_orchestrator import app, playback_fixture
 
 
+@pytest.fixture(autouse=True)
+def linux_desktop(monkeypatch):
+    # These cases cover the Hyprland/unsupported-desktop path; Windows has its own tests.
+    monkeypatch.setattr('vision.app_context.WINDOWS', False)
+
+
 def test_hyprland_reads_only_app_class_without_capture(monkeypatch):
     monkeypatch.setenv('HYPRLAND_INSTANCE_SIGNATURE', 'test')
     monkeypatch.setattr('vision.app_context.shutil.which', lambda _: '/usr/bin/hyprctl')

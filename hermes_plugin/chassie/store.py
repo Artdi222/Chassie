@@ -151,7 +151,6 @@ def atomic_write(path, text):
     path.parent.mkdir(parents=True,exist_ok=True)
     fd,tmp=tempfile.mkstemp(prefix='.'+path.name,dir=path.parent)
     try:
-        os.fchmod(fd,0o600)
         with os.fdopen(fd,'w') as file:
             file.write(text); file.flush(); os.fsync(file.fileno())
         os.replace(tmp,path)

@@ -122,3 +122,15 @@ def autohidden_taskbar():
         return None
     rc = data.rc
     return data.uEdge, (rc.right - rc.left if data.uEdge in (0, 2) else rc.bottom - rc.top)
+
+
+def ensure_utf8_mode():
+    """Windows reads and writes text as cp1252 unless told otherwise; Chassie's files and replies are UTF-8.
+
+    Re-run the entry script once in Python's UTF-8 mode; every child process inherits PYTHONUTF8.
+    """
+    if sys.platform != 'win32' or sys.flags.utf8_mode:
+        return
+    import subprocess
+    os.environ['PYTHONUTF8'] = '1'
+    raise SystemExit(subprocess.call([sys.executable, *sys.argv]))

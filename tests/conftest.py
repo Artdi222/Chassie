@@ -33,3 +33,9 @@ HAS_TEST_MODEL = (Path(__file__).resolve().parents[1] / 'model' / 'Model_4').is_
 def pytest_runtest_setup(item):
     if item.get_closest_marker('requires_model') and not HAS_TEST_MODEL:
         pytest.skip('needs a local Live2D model in model/Model_4 (models are not shipped)')
+
+
+def private(path, mode=0o600):
+    """Owner-only on POSIX; Windows protects files with ACLs and reports 0o666/0o777 here."""
+    import os
+    return os.name == 'nt' or (Path(path).stat().st_mode & 0o777) == mode

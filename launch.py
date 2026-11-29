@@ -9,7 +9,7 @@ from urllib.error import URLError
 from urllib.request import urlopen
 from desktop.activation import activation_path, request_activation
 from brain.updates import RESTART_CODE
-from platform_support import file_lock
+from platform_support import ensure_utf8_mode, file_lock
 from paths import DATA
 
 ROOT = Path(__file__).resolve().parent
@@ -104,6 +104,7 @@ def main():
 
 
 if __name__=='__main__':
+    ensure_utf8_mode()
     code=main()
     if code==RESTART_CODE:os.execv(sys.executable,[sys.executable,str(ROOT/'launch.py')])
     raise SystemExit(code)

@@ -61,7 +61,6 @@ class SessionStore:
         self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
         fd, tmp = tempfile.mkstemp(prefix='.' + path.name, dir=self.directory)
         try:
-            os.fchmod(fd, 0o600)
             with os.fdopen(fd, 'w', encoding='utf-8') as file:
                 json.dump(data, file, ensure_ascii=False)
             os.replace(tmp, path)

@@ -8,6 +8,8 @@ from platform_support import active_application as windows_active_application
 
 OVERLAY_CLASS = 'chassie-overlay'
 
+WINDOWS = os.name == 'nt'
+
 
 def _app_name(window):
     name=window.get('class') if isinstance(window,dict) else None
@@ -27,7 +29,7 @@ def active_application():
     Re-read the compositor's live focus history per turn, without retaining
     window titles, closed apps or previous lookup results. Total budget: 250 ms.
     """
-    if os.name == 'nt':
+    if WINDOWS:
         return windows_active_application()
     if os.environ.get('HYPRLAND_INSTANCE_SIGNATURE') and shutil.which('hyprctl'):
         try:

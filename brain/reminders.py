@@ -44,7 +44,6 @@ def write_json(path, items):
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     fd, tmp = tempfile.mkstemp(prefix='.' + path.name, dir=path.parent)
     try:
-        os.fchmod(fd, 0o600)
         with os.fdopen(fd, 'w', encoding='utf-8') as file:
             json.dump(items, file, ensure_ascii=False, indent=1)
         os.replace(tmp, path)
