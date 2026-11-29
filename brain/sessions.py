@@ -93,10 +93,11 @@ class SessionStore:
                                  'updated': data.get('updated', ''), 'count': len(data.get('messages', [])),
                                  'summary': data.get('summary'),
                                  'needs_summary': len(data.get('messages', [])) >= 4
-                                                  and data.get('summary_count') != len(data.get('messages', []))})
+                                                  and data.get('summary_count') != len(data.get('messages', [])),
+                                 '_mtime': path.stat().st_mtime_ns})  # Breaks ties within one second.
             except (OSError, ValueError, KeyError):
                 continue
-        sessions.sort(key=lambda s: s['updated'], reverse=True)
+        sessions.sort(key=lambda s: (s['updated'], s.pop('_mtime')), reverse=True)
         return sessions[:limit]
 
     def latest(self):
