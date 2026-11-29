@@ -179,6 +179,7 @@ def test_recognition_failure_keeps_camera_frame_and_releases_device(tmp_path, mo
 
 
 def test_wayland_captures_visible_gui_on_active_monitor(monkeypatch):
+    monkeypatch.setattr('vision.visual_context.WINDOWS', False)
     import cv2
     calls = []
     _, png = cv2.imencode('.png', np.zeros((120, 160, 3), dtype=np.uint8))

@@ -14,6 +14,8 @@ from pathlib import Path
 MODELS_VERSION = '0.16.4'  # Same as scripts/install_voicevox.py.
 DEFAULT_STYLE = 20  # Mochiko-san, Normal.
 # ONNX Runtime the official VOICEVOX downloader puts in the bundle (1.17.3).
+# The official downloader saved by scripts/install_voicevox.py.
+DOWNLOADER = 'download.exe' if sys.platform == 'win32' else 'download'
 RUNTIME = 'onnxruntime/lib/' + ('voicevox_onnxruntime.dll' if sys.platform == 'win32' else 'libvoicevox_onnxruntime.so.1.17.3')
 # Shown in the app instead of Japanese script (the credit line keeps the official spelling).
 CHARACTER_NAMES = {
@@ -105,7 +107,7 @@ def download(root, pack):
     root = Path(root)
     if not re.fullmatch(r'\d{1,3}\.vvm', str(pack)): raise ValueError('Unknown voice pack')
     with tempfile.TemporaryDirectory(dir=root) as scratch:
-        subprocess.run([str(root / 'download'), '--only', 'models', '--models-pattern', pack, '--models-version', MODELS_VERSION,
+        subprocess.run([str(root / DOWNLOADER), '--only', 'models', '--models-pattern', pack, '--models-version', MODELS_VERSION,
                         '--output', scratch], input='y\n', text=True, capture_output=True, timeout=1800, check=True,
                        env={**os.environ, 'COLUMNS': '120', 'LINES': '40'})
         shutil.move(Path(scratch) / 'models/vvms' / pack, root / 'models/vvms' / pack)

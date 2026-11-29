@@ -65,6 +65,7 @@ def test_bilingual_flush_releases_only_complete_lines():
     assert chunker.flush() == [('thinking', 'Let me check.', 'ちょっと調べるね。')]
 
 
+@pytest.mark.skipif(not hasattr(os, 'getuid'), reason='the grant exists only for the Linux agent-desktop wrapper')
 def test_desktop_grant_round_trip(tmp_path, monkeypatch):
     path = tmp_path / 'chassie' / 'desktop-grant'
     monkeypatch.setattr(desktop_grant, 'grant_path', lambda: path)

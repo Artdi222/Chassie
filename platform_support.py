@@ -11,9 +11,7 @@ def file_lock(path, *, blocking=True):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('a+b') as file:
-        file.seek(0)
-        if not file.read(1):
-            file.seek(0)
+        if file.seek(0, os.SEEK_END) == 0:  # Size check, not a read: Windows refuses reads of a locked byte.
             file.write(b'0')
             file.flush()
         file.seek(0)

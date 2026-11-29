@@ -46,9 +46,12 @@ def capture_screen(max_edge=1920):
     return encode_frame(frame, max_edge), title
 
 
+WINDOWS = os.name == 'nt'
+
+
 def capture_screen_frame():
     """Raw BGR frame of the focused monitor and the active window title."""
-    if os.name == 'nt':
+    if WINDOWS:
         from platform_support import capture_screen_frame as windows_capture
         return windows_capture()
     import cv2

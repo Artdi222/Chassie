@@ -95,6 +95,6 @@ def test_windows_reruns_once_in_utf8_mode(monkeypatch):
 
 def test_desktop_grant_is_a_no_op_without_the_linux_wrapper(monkeypatch):
     from brain import desktop_grant
-    monkeypatch.delattr(desktop_grant.os, 'getuid')  # As on Windows.
+    monkeypatch.delattr(desktop_grant.os, 'getuid', raising=False)  # As on Windows.
     desktop_grant.grant(30)
     desktop_grant.revoke()

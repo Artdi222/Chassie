@@ -1,8 +1,11 @@
+import os
 import pytest
 import yaml
 from unittest.mock import AsyncMock, Mock
 from speech import voices
 from test_orchestrator import app  # noqa: F401
+
+fake_downloader = pytest.mark.skipif(os.name == 'nt', reason='the fake VOICEVOX downloader is a shell script')
 
 TABLE = '''| VVM | キャラクター | スタイル | ID |
 | --- | --- | --- | --- |
@@ -33,6 +36,7 @@ def test_catalog_lists_every_voice_with_install_state(root):
     assert voices.voice(root, 65)['character'] == '波音リツ' and voices.voice(root, 999) is None
 
 
+@fake_downloader
 def test_download_adds_only_that_pack(root):
     voices.download(root, '3.vvm')
     assert (root / 'models/vvms/3.vvm').read_text() == 'voice\n' and (root / 'models/vvms/15.vvm').read_bytes() == b'x'
@@ -40,6 +44,7 @@ def test_download_adds_only_that_pack(root):
     with pytest.raises(ValueError): voices.download(root, '../x.vvm')
 
 
+@fake_downloader
 @pytest.mark.asyncio
 async def test_set_voice_saves_style_and_previews(app, root, tmp_path):
     app._voicevox_root, app._local_config_root = root, tmp_path
@@ -61,6 +66,7 @@ async def test_set_voice_saves_style_and_previews(app, root, tmp_path):
     assert app._config['tts']['style'] == 65
 
 
+@fake_downloader
 @pytest.mark.asyncio
 async def test_voice_panel_download_and_choose(app, root, tmp_path):
     from aiohttp import web
