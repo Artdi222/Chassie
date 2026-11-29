@@ -358,3 +358,23 @@ def test_echo_cancel_routes_only_chassie_and_falls_back(monkeypatch):
     monkeypatch.setattr(echo_cancel,'_pactl',broken)
     failed={'conversation':{'barge_in':True},'audio':{}}
     assert not echo_cancel.enable(failed) and failed['conversation']['barge_in'] is False
+
+
+def test_echo_cancel_keeps_the_users_default_devices(monkeypatch):
+    # WirePlumber remembers chassie_aec_* in its default history and may move all system audio onto them.
+    from speech import echo_cancel
+    defaults={'sink':'alsa_output.usb-FIIO','source':'alsa_input.usb-FIIO'}
+    def pactl(*args,timeout=5):
+        if args[0]=='load-module':
+            defaults.update(sink=echo_cancel.SINK,source=echo_cancel.SOURCE)  # WirePlumber switches on its own
+            return '42\n'
+        if args[0].startswith('get-default-'): return defaults[args[0][12:]]+'\n'
+        if args[0].startswith('set-default-'): defaults[args[0][12:]]=args[1]
+        return ''
+    monkeypatch.setattr(echo_cancel,'_pactl',pactl)
+    monkeypatch.setattr(echo_cancel.shutil,'which',lambda name:'/usr/bin/pactl')
+    monkeypatch.setattr(echo_cancel.atexit,'register',lambda f:None)
+    monkeypatch.setattr(echo_cancel.time,'sleep',lambda s:None)
+    monkeypatch.setenv('PULSE_SINK','unset');monkeypatch.setenv('PULSE_SOURCE','unset')
+    assert echo_cancel.enable({'conversation':{'barge_in':True},'audio':{}})
+    assert defaults=={'sink':'alsa_output.usb-FIIO','source':'alsa_input.usb-FIIO'}
