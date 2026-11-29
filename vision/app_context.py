@@ -4,6 +4,7 @@ import os
 import shutil
 import subprocess
 import time
+from platform_support import active_application as windows_active_application
 
 OVERLAY_CLASS = 'chassie-overlay'
 
@@ -26,6 +27,8 @@ def active_application():
     Re-read the compositor's live focus history per turn, without retaining
     window titles, closed apps or previous lookup results. Total budget: 250 ms.
     """
+    if os.name == 'nt':
+        return windows_active_application()
     if os.environ.get('HYPRLAND_INSTANCE_SIGNATURE') and shutil.which('hyprctl'):
         try:
             deadline=time.monotonic()+.25

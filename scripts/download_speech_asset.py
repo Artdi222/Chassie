@@ -2,16 +2,15 @@
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import hashlib
-import fcntl
 import os
 import time
 import urllib.request
+from platform_support import file_lock
 
 
 def download(url,path,size,sha256,workers=8,block_size=16*1024*1024):
     path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
-    with path.with_suffix(path.suffix+'.lock').open('a') as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX)
+    with file_lock(path.with_suffix(path.suffix+'.lock')):
         _download(url,path,size,sha256,workers,block_size)
 
 

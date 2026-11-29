@@ -2,12 +2,12 @@
 from __future__ import annotations
 import contextlib
 import datetime as dt
-import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
+from .platform import file_lock
 import sqlite3
 import tempfile
 
@@ -158,10 +158,8 @@ class VaultStore:
 
     @contextlib.contextmanager
     def lock(self):
-        with open(self.state/'vault.lock','a') as file:
-            fcntl.flock(file,fcntl.LOCK_EX)
-            try: yield
-            finally: fcntl.flock(file,fcntl.LOCK_UN)
+        with file_lock(self.state/'vault.lock'):
+            yield
 
     def _files(self):
         if not self.vault.is_dir(): raise FileNotFoundError('Configured memory vault is unavailable')

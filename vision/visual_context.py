@@ -48,6 +48,9 @@ def capture_screen(max_edge=1920):
 
 def capture_screen_frame():
     """Raw BGR frame of the focused monitor and the active window title."""
+    if os.name == 'nt':
+        from platform_support import capture_screen_frame as windows_capture
+        return windows_capture()
     import cv2
     import numpy as np
     title = ''

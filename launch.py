@@ -1,6 +1,5 @@
 """Desktop launcher: one companion process, owned local backend, no terminal required."""
 from pathlib import Path
-import fcntl
 import json
 import os
 import subprocess
@@ -10,6 +9,7 @@ from urllib.error import URLError
 from urllib.request import urlopen
 from desktop.activation import activation_path, request_activation
 from brain.updates import RESTART_CODE
+from platform_support import file_lock
 from paths import DATA
 
 ROOT = Path(__file__).resolve().parent
@@ -44,10 +44,9 @@ def main():
     config = load_config(ROOT)
     port = config.get('ui', {}).get('port', 8000)
     data_dir=DATA/'.chassie';data_dir.mkdir(parents=True,exist_ok=True)
-    lock=(data_dir/'launcher.lock').open('a')
-    try: fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    lock=data_dir/'launcher.lock'
+    try: lock_context=file_lock(lock,blocking=False); lock_context.__enter__()
     except BlockingIOError:
-        lock.close()
         if request_activation(activation_path(DATA)): return 0
         print('Chassie is already running but could not be shown. Quit Chassie from the tray and reopen it.',file=sys.stderr)
         return 1
@@ -100,7 +99,7 @@ def main():
             backend.terminate()
             try:backend.wait(timeout=10)
             except subprocess.TimeoutExpired:backend.kill();backend.wait()
-        log.close();lock.close()
+        log.close();lock_context.__exit__(None,None,None)
 
 
 if __name__=='__main__':

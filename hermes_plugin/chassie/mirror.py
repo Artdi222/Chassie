@@ -1,8 +1,8 @@
 """Retryable pgvector mirror. Vault writes never depend on network success."""
-import fcntl
 import json
 import threading
 from urllib.parse import urlencode
+from .platform import file_lock
 from .remote import env_file, request_json
 
 
@@ -19,9 +19,11 @@ class CloudMirror:
 
     def drain(self,max_sources=100):
         # Multiple agents/processes share one mirror without overlapping replacements.
-        with open(self.store.state/'cloud.lock','a') as lock:
-            try: fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-            except BlockingIOError: return {'status':'busy'}
+        try:
+            lock_context=file_lock(self.store.state/'cloud.lock',blocking=False)
+            lock_context.__enter__()
+        except BlockingIOError: return {'status':'busy'}
+        try:
             env=env_file(self.config.get('env_file',''))
             if env.get('EMBEDDING_MODEL')!=self.config.get('embedding_model'):
                 return {'status':'embedding_model_mismatch'}
@@ -39,6 +41,8 @@ class CloudMirror:
                     db.execute('DELETE FROM pending WHERE path=? AND fingerprint=?',(job['path'],job['fingerprint']))
                 done+=1
             return {'status':'pending','sources_synced':done}
+        finally:
+            lock_context.__exit__(None,None,None)
 
     def _sync_source(self,env,path,chunks):
         base=env['SUPABASE_URL'].rstrip('/')+'/rest/v1/memories'
