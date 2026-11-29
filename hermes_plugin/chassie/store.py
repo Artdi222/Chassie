@@ -7,9 +7,45 @@ import json
 import os
 from pathlib import Path
 import re
-from .platform import file_lock
 import sqlite3
+import sys
 import tempfile
+
+
+# Kept here, not in a sibling module: memory/vault.py loads this file on its own.
+
+@contextlib.contextmanager
+def file_lock(path, *, blocking=True):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('a+b') as file:
+        file.seek(0)
+        if not file.read(1):
+            file.seek(0)
+            file.write(b'0')
+            file.flush()
+        file.seek(0)
+        if sys.platform == 'win32':
+            import msvcrt
+            try:
+                msvcrt.locking(file.fileno(), msvcrt.LK_LOCK if blocking else msvcrt.LK_NBLCK, 1)
+            except OSError as exc:
+                if not blocking:
+                    raise BlockingIOError(str(exc)) from exc
+                raise
+            try:
+                yield
+            finally:
+                file.seek(0)
+                msvcrt.locking(file.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(file, fcntl.LOCK_EX if blocking else fcntl.LOCK_EX | fcntl.LOCK_NB)
+            try:
+                yield
+            finally:
+                fcntl.flock(file, fcntl.LOCK_UN)
+
 
 STOP = set('a an the is are was were i you my me we to of in on and or for it that this with do does did what which how about tell please aku saya kamu kita itu ini yang di ke dan atau untuk dari apa bagaimana tolong tentang punya'.split())
 ALIASES = [('suka','kesukaan','like','love','prefer','preference','preferensi','favorit','favorite'), ('pakai','menggunakan','use','using'), ('kerja','work','job'), ('tinggal','live','address'), ('bahasa','language'), ('suara','voice','tts'), ('ingatan','memory','remember','ingat'), ('lahir','birthday','ulang','tahun'), ('ketemu','bertemu','pertemuan','meet','meeting','met'), ('pertama','first'), ('editor','editing','edit')]

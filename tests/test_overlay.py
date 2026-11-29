@@ -121,3 +121,13 @@ def test_reply_sentences_pile_up_until_the_bubble_is_full():
     lines = pile_subtitle(lines, 'I read your book.', fits)
     assert lines == ['How are you?', 'I read your book.']  # Full: the oldest leaves.
     assert pile_subtitle([], 'x' * 50, fits) == ['x' * 50]  # A long sentence alone is still shown.
+
+
+def test_trim_edge_keeps_room_for_an_auto_hidden_taskbar():
+    from desktop.state import trim_edge
+    screen = Rect(0, 0, 1920, 1080)
+    assert trim_edge(screen, 3, 48) == Rect(0, 0, 1920, 1032)   # bottom
+    assert trim_edge(screen, 1, 48) == Rect(0, 48, 1920, 1032)  # top
+    assert trim_edge(screen, 0, 60) == Rect(60, 0, 1860, 1080)  # left
+    assert trim_edge(screen, 2, 60) == Rect(0, 0, 1860, 1080)   # right
+    assert trim_edge(screen, 3, 5000).height == 1               # never empty

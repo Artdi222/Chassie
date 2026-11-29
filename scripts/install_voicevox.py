@@ -15,6 +15,7 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from paths import DATA  # noqa: E402
+from speech.voices import RUNTIME  # noqa: E402
 DEST = DATA / '.chassie/voicevox'
 CORE = '0.17.0'
 BASE = f'https://github.com/VOICEVOX/voicevox_core/releases/download/{CORE}'
@@ -28,7 +29,7 @@ def install(dest=DEST):
         raise RuntimeError('This installer supports Linux and Windows x64. See docs/voicevox.md.')
     dest.mkdir(parents=True, exist_ok=True)
     required = ['dict/open_jtalk_dic_utf_8-1.11/sys.dic', 'models/vvms/15.vvm',
-                'models/TERMS.txt', 'onnxruntime/lib/libvoicevox_onnxruntime.so.1.17.3']
+                'models/TERMS.txt', RUNTIME]
     if any(not (dest / path).is_file() for path in required):
         downloader = dest / ('download.exe' if windows else 'download')
         print('Downloading official VOICEVOX installer…', flush=True)

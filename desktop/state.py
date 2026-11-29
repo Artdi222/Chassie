@@ -23,6 +23,14 @@ def bottom_right(screen: Rect, width: int = 360, height: int = 480, margin: int 
                 screen.y + max(0, screen.height - height - margin), width, height)
 
 
+def trim_edge(screen: Rect, edge: int, size: int) -> Rect:
+    """Keep *size* px free on one edge (Win32 order: 0 left, 1 top, 2 right, 3 bottom)."""
+    across = screen.width if edge in (0, 2) else screen.height
+    size = max(0, min(size, across - 1))
+    return Rect(screen.x + (size if edge == 0 else 0), screen.y + (size if edge == 1 else 0),
+                screen.width - (size if edge in (0, 2) else 0), screen.height - (size if edge in (1, 3) else 0))
+
+
 MIN_WINDOW = (200, 260)
 
 

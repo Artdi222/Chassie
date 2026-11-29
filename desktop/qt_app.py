@@ -19,16 +19,22 @@ from desktop.model import prepare_entry, CatalogModelDriver
 # the first panel creates a Chromium profile (std::bad_alloc, not RAM exhaustion).
 import live2d.v3 as live2d
 
-from desktop.state import OverlayState, Rect, Framing, bottom_right, fit_to_screens
+from desktop.state import OverlayState, Rect, Framing, bottom_right, fit_to_screens, trim_edge
 from desktop.compositor import APPLICATION_ID, configure_hyprland
 from desktop.pointer import PointerInteraction
 from paths import DATA
-from platform_support import configure_windows
+from platform_support import autohidden_taskbar
 
 
 def screens():
-    return [Rect(r.x(), r.y(), r.width(), r.height())
-            for screen in QApplication.screens() for r in [screen.availableGeometry()]]
+    bar, primary, result = autohidden_taskbar(), QApplication.primaryScreen(), []
+    for screen in QApplication.screens():
+        r = screen.availableGeometry()
+        rect = Rect(r.x(), r.y(), r.width(), r.height())
+        if bar and screen is primary:
+            rect = trim_edge(rect, bar[0], round(bar[1] / screen.devicePixelRatio()))
+        result.append(rect)
+    return result
 
 
 class AvatarWindow(QOpenGLWidget):
@@ -53,7 +59,6 @@ class AvatarWindow(QOpenGLWidget):
         self.framing = Framing()
         self.setWindowTitle('Chassie')
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.Tool)
-        configure_windows(self)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground, False)
         self.setAutoFillBackground(False)
@@ -149,7 +154,6 @@ class AvatarWindow(QOpenGLWidget):
         self.click_through = enabled
         visible = self.isVisible()
         self.setWindowFlag(Qt.WindowType.WindowTransparentForInput, enabled)
-        configure_windows(self, enabled)
         if visible:
             self.show()
 

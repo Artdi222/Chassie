@@ -2,7 +2,7 @@
 import json
 import threading
 from urllib.parse import urlencode
-from .platform import file_lock
+from .store import file_lock
 from .remote import env_file, request_json
 
 

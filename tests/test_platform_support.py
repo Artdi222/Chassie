@@ -32,7 +32,7 @@ def test_file_lock_creates_and_releases_a_linux_lock(tmp_path):
 
 def test_windows_file_lock_uses_msvcrt(monkeypatch, tmp_path):
     calls = []
-    msvcrt = Mock()
+    msvcrt = Mock(LK_UNLCK=0, LK_LOCK=1, LK_NBLCK=2)  # values from the Windows CRT
     msvcrt.locking.side_effect = lambda fd, mode, size: calls.append((fd, mode, size))
     monkeypatch.setitem(__import__('sys').modules, 'msvcrt', msvcrt)
     monkeypatch.setattr(platform_support.sys, 'platform', 'win32')
@@ -41,4 +41,37 @@ def test_windows_file_lock_uses_msvcrt(monkeypatch, tmp_path):
     with platform_support.file_lock(path):
         pass
 
-    assert [call[1:] for call in calls] == [(2, 1), (0, 1)]
+    with platform_support.file_lock(path, blocking=False):
+        pass
+
+    assert [call[1:] for call in calls] == [(1, 1), (0, 1), (2, 1), (0, 1)]
+
+
+def test_windows_active_application_reads_process_from_kernel32(monkeypatch):
+    import ctypes
+    user32 = Mock(spec=['GetForegroundWindow', 'GetWindowTextW', 'GetClassNameW', 'GetWindowThreadProcessId'])
+    user32.GetForegroundWindow.return_value = 7
+    kernel32 = Mock()
+    kernel32.QueryFullProcessImageNameW.side_effect = lambda h, f, buf, size: setattr(buf, 'value', r'C:\Apps\Code.exe') or 1
+    monkeypatch.setattr(ctypes, 'windll', Mock(user32=user32, kernel32=kernel32), raising=False)
+    monkeypatch.setattr(platform_support.sys, 'platform', 'win32')
+
+    assert platform_support.active_application() == {'available': True, 'app': 'Code'}
+    kernel32.CloseHandle.assert_called_once()
+
+
+def test_autohidden_taskbar_reports_edge_and_thickness(monkeypatch):
+    import ctypes
+    def message(code, ref):
+        data = ref._obj
+        if code == 4: return 1  # ABM_GETSTATE: ABS_AUTOHIDE
+        data.uEdge, data.rc.top, data.rc.bottom = 3, 1032, 1080
+        return 1
+    monkeypatch.setattr(ctypes, 'windll', Mock(shell32=Mock(SHAppBarMessage=Mock(side_effect=message))), raising=False)
+    monkeypatch.setattr(platform_support.sys, 'platform', 'win32')
+    assert platform_support.autohidden_taskbar() == (3, 48)
+
+    monkeypatch.setattr(ctypes.windll.shell32, 'SHAppBarMessage', Mock(return_value=0))
+    assert platform_support.autohidden_taskbar() is None
+    monkeypatch.setattr(platform_support.sys, 'platform', 'linux')
+    assert platform_support.autohidden_taskbar() is None

@@ -5,6 +5,7 @@ import json
 import os
 import re
 import shutil
+import sys
 import subprocess
 import tempfile
 import urllib.request
@@ -12,6 +13,8 @@ from pathlib import Path
 
 MODELS_VERSION = '0.16.4'  # Same as scripts/install_voicevox.py.
 DEFAULT_STYLE = 20  # Mochiko-san, Normal.
+# ONNX Runtime the official VOICEVOX downloader puts in the bundle (1.17.3).
+RUNTIME = 'onnxruntime/lib/' + ('voicevox_onnxruntime.dll' if sys.platform == 'win32' else 'libvoicevox_onnxruntime.so.1.17.3')
 # Shown in the app instead of Japanese script (the credit line keeps the official spelling).
 CHARACTER_NAMES = {
     '†聖騎士 紅桜†': 'Holy Knight Benizakura', 'あいえるたん': 'Ierutan', 'あんこもん': 'Ankomon', 'ずんだもん': 'Zundamon',

@@ -1,7 +1,7 @@
 """Small operating-system adapters shared by the desktop and workers."""
 from contextlib import contextmanager
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import sys
 
 
@@ -20,7 +20,7 @@ def file_lock(path, *, blocking=True):
         if sys.platform == 'win32':
             import msvcrt
             try:
-                msvcrt.locking(file.fileno(), 2 if blocking else 1, 1)
+                msvcrt.locking(file.fileno(), msvcrt.LK_LOCK if blocking else msvcrt.LK_NBLCK, 1)
             except OSError as exc:
                 if not blocking:
                     raise BlockingIOError(str(exc)) from exc
@@ -29,7 +29,7 @@ def file_lock(path, *, blocking=True):
                 yield
             finally:
                 file.seek(0)
-                msvcrt.locking(file.fileno(), 0, 1)
+                msvcrt.locking(file.fileno(), msvcrt.LK_UNLCK, 1)
         else:
             import fcntl
             fcntl.flock(file, fcntl.LOCK_EX if blocking else fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -49,7 +49,7 @@ def _windows_active_application():
     import ctypes
     from ctypes import wintypes
 
-    user32 = ctypes.windll.user32
+    user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
     hwnd = user32.GetForegroundWindow()
     if not hwnd:
         return {'available': False}
@@ -61,18 +61,18 @@ def _windows_active_application():
         return {'available': False, 'overlay_focused': True}
     pid = wintypes.DWORD()
     user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
-    process = user32.OpenProcess(0x1000, False, pid.value)
+    process = kernel32.OpenProcess(0x1000, False, pid.value)
     if not process:
         return {'available': bool(title.value), 'app': title.value[:100]} if title.value else {'available': False}
     try:
         path = ctypes.create_unicode_buffer(1024)
         size = wintypes.DWORD(len(path))
-        if not user32.QueryFullProcessImageNameW(process, 0, path, ctypes.byref(size)):
+        if not kernel32.QueryFullProcessImageNameW(process, 0, path, ctypes.byref(size)):
             return {'available': bool(title.value), 'app': title.value[:100]} if title.value else {'available': False}
-        app = Path(path.value).stem or title.value[:100]
+        app = PureWindowsPath(path.value).stem or title.value[:100]
         return {'available': bool(app), 'app': app}
     finally:
-        user32.CloseHandle(process)
+        kernel32.CloseHandle(process)
 
 
 def capture_screen_frame():
@@ -102,20 +102,23 @@ def _windows_window_title():
     return title.value[:300]
 
 
-def configure_windows(overlay, click_through=False):
-    """Apply native Windows overlay styles after Qt creates the HWND."""
-    if sys.platform != 'win32':
-        return
-    import ctypes
+def autohidden_taskbar():
+    """(edge, thickness in device px) of an auto-hidden Windows taskbar, else None.
 
-    hwnd = int(overlay.winId())
-    user32 = ctypes.windll.user32
-    get_style = getattr(user32, 'GetWindowLongPtrW', user32.GetWindowLongW)
-    set_style = getattr(user32, 'SetWindowLongPtrW', user32.SetWindowLongW)
-    style = get_style(hwnd, -20)
-    style |= 0x00080000 | 0x00000080  # WS_EX_LAYERED | WS_EX_TOOLWINDOW
-    if click_through:
-        style |= 0x00000020  # WS_EX_TRANSPARENT
-    else:
-        style &= ~0x00000020
-    set_style(hwnd, -20, style)
+    Windows leaves the work area at full screen then, so the overlay would sit under the bar when it slides in.
+    """
+    if sys.platform != 'win32':
+        return None
+    import ctypes
+    from ctypes import wintypes
+
+    class AppBarData(ctypes.Structure):
+        _fields_ = [('cbSize', wintypes.DWORD), ('hWnd', wintypes.HWND), ('uCallbackMessage', wintypes.UINT),
+                    ('uEdge', wintypes.UINT), ('rc', wintypes.RECT), ('lParam', wintypes.LPARAM)]
+
+    data = AppBarData(cbSize=ctypes.sizeof(AppBarData))
+    message = ctypes.windll.shell32.SHAppBarMessage
+    if not message(4, ctypes.byref(data)) & 1 or not message(5, ctypes.byref(data)):  # ABM_GETSTATE, ABM_GETTASKBARPOS
+        return None
+    rc = data.rc
+    return data.uEdge, (rc.right - rc.left if data.uEdge in (0, 2) else rc.bottom - rc.top)

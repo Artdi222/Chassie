@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, 
                                QPushButton, QToolButton, QAbstractButton, QSystemTrayIcon, QMenu)
 
 from desktop.state import Rect, bottom_right, fit_to_screens, Framing, left_arc, scaled_window, subtitle_linger, pile_subtitle
+from desktop.qt_app import screens
 
 ICON_PATHS = {
     'chat':'<path d="M20 11a8 8 0 0 1-8 8H5l-3 3V11a9 9 0 0 1 18 0Z"/><path d="M7 10h8m-8 4h5"/>',
@@ -32,8 +33,6 @@ def icon(name):
     return QIcon(pix)
 
 
-def screens():
-    return [Rect(r.x(),r.y(),r.width(),r.height()) for s in QApplication.screens() for r in [s.availableGeometry()]]
 
 
 class FloatingPanel(QWidget):

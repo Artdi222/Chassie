@@ -9,7 +9,7 @@ from pathlib import Path
 from brain.bilingual import JAPANESE
 from speech.speech_polish import clean_speech
 from speech.speech_prosody import ProsodyPlanner
-from speech.voices import DEFAULT_STYLE, voice
+from speech.voices import DEFAULT_STYLE, RUNTIME, voice
 from paths import DATA
 
 # One chosen style always (switching styles sounded like another person); per-sentence
@@ -41,7 +41,7 @@ class VoicevoxTTS:
             raise ValueError('VOICEVOX cpu_threads must be between 1 and 8')
 
     def check_installation(self):
-        paths = ('dict/open_jtalk_dic_utf_8-1.11/sys.dic', 'onnxruntime/lib/libvoicevox_onnxruntime.so.1.17.3')
+        paths = ('dict/open_jtalk_dic_utf_8-1.11/sys.dic', RUNTIME)
         if importlib.util.find_spec('voicevox_core') is None or any(not (self.root / p).is_file() for p in paths):
             raise RuntimeError('VOICEVOX is not installed. Install it in Settings → Voice & chat.')
         if not (voice(self.root, self.style) or {}).get('installed'):

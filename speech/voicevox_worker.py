@@ -7,13 +7,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from speech.speech_prosody import apply_contour, mouth_keyframes  # noqa: E402
-from speech.voices import DEFAULT_STYLE, voice  # noqa: E402
+from speech.voices import DEFAULT_STYLE, RUNTIME, voice  # noqa: E402
 
 
 def main():
     from voicevox_core.blocking import Onnxruntime, OpenJtalk, Synthesizer, VoiceModelFile
     root = Path(sys.argv[1])
-    runtime = root / 'onnxruntime/lib/libvoicevox_onnxruntime.so.1.17.3'
+    runtime = root / RUNTIME
     with Synthesizer(Onnxruntime.load_once(filename=str(runtime)),
                      OpenJtalk(str(root / 'dict/open_jtalk_dic_utf_8-1.11')),
                      acceleration_mode='CPU', cpu_num_threads=int(sys.argv[2])) as synth:
